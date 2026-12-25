@@ -29,7 +29,9 @@ function start() {
   const camera = new THREE.PerspectiveCamera(42, 1, 0.3, 1800);
 
   const world = buildScene(scene, { lowPower });
-  const sky = createSky(scene, renderer);
+  let time = 2, wantedTime = 2, envTime = -1;
+  // Redraw once the night panorama arrives.
+  const sky = createSky(scene, renderer, () => { envTime = -1; applyTime(); });
 
   const sun = new THREE.DirectionalLight(0xffffff, 3);
   sun.castShadow = true;
@@ -51,7 +53,6 @@ function start() {
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
-  let time = 2, wantedTime = 2, envTime = -1;
   function applyTime() {
     const s = sky.sample(time);
     sun.position.copy(s.sunDir).multiplyScalar(150).add(sun.target.position);
@@ -59,19 +60,27 @@ function start() {
     sun.intensity = s.sunI;
     hemi.intensity = s.hemi;
     scene.fog.color.copy(s.fog);
+    // City haze closes in at night, softening the edge between the streets and the skyline.
+    scene.fog.near = 130 + Math.max(0, time - 2) * 40;
+    scene.fog.far = 620 + Math.max(0, time - 2) * 80;
     renderer.toneMappingExposure = s.exp;
     bloom.strength = s.bloom;
     for (const l of world.lamps) l.intensity = l.userData.power * s.lamp * 0.8;
-    world.materials.glow.emissiveIntensity = 0.2 + s.lamp * 1.35;
+    world.materials.glow.emissiveIntensity = 0.2 + s.lamp * 0.8;
+    world.materials.edge.emissiveIntensity = 0.05 + s.lamp * 0.65;
+    const dusk = Math.max(0, time - 1.5) / 1.5;
+    world.materials.crown.emissiveIntensity = dusk * 0.45;
+    world.materials.lobby.emissiveIntensity = dusk * 0.8;
     const lit = Math.max(0, s.lamp - 0.25);
-    world.materials.curtain.emissiveIntensity = lit * 1.05;
-    for (const m of world.cityMats) m.emissiveIntensity = lit * 1.25;
+    world.materials.curtain.emissiveIntensity = lit * (1.05 + Math.max(0, time - 2) * 0.75);
+    for (const m of world.cityMats) m.emissiveIntensity = lit * 1.3;
+    world.ground.emissiveIntensity = Math.max(0, time - 2) * 1.3;
     world.water.material.uniforms.sunDirection.value.copy(s.sunDir);
     world.water.material.uniforms.sunColor.value.copy(s.sunColor).multiplyScalar(Math.min(1, s.sunI / 3));
     // Regenerating reflections is costly, so only do it after a visible change.
     if (Math.abs(time - envTime) > 0.12 || (time === wantedTime && envTime !== time)) {
       sky.refreshEnvironment();
-      scene.environmentIntensity = 0.75;
+      scene.environmentIntensity = 0.75 - Math.max(0, time - 2) * 0.35;
       envTime = time;
     }
   }
