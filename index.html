@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PandaPath — 3D Real Estate Experience</title>
+<meta name="description" content="Demo: walk through a property in real-time 3D, built by PandaPath.">
+</head>
+<body>
+<div id="loader"><strong>PANDAPATH</strong><span>Building your residence in 3D…</span></div>
+<canvas id="stage" aria-label="Interactive 3D model of the demo tower"></canvas>
+<div id="veil" aria-hidden="true"></div>
+<div id="cinema" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+
+<header>
+  <a class="brand" href="#top">
+    <img src="/src/assets/logo.png" alt="" width="34" height="33">
+    PandaPath
+  </a>
+  <nav><a href="#tour">Tour</a><a href="#homes">Residences</a><a href="#finance">Finance</a><a href="#contact">Enquire</a></nav>
+  <button id="explore" aria-pressed="false">Explore in 3D</button>
+</header>
+
+<nav id="rail" aria-label="Tour stops"></nav>
+<p id="meter" aria-live="off"><small>Now viewing</small><b id="level">Level 2</b></p>
+
+<main id="top">
+  <section class="shot" data-shot="Skyline">
+    <div class="hero">
+      <p class="eyebrow">PandaPath presents · Concept tower</p>
+      <h1>Live above<br>the ordinary.</h1>
+      <p>Meridian Residences: 32 levels you can walk through before a single floor is built.</p>
+      <div class="actions"><a class="btn primary" href="#tour">Explore residences</a><a class="btn" href="#contact">Book a private viewing</a></div>
+    </div>
+  </section>
+
+  <section class="shot" data-shot="Arrival" id="tour">
+    <div class="card">
+      <p class="eyebrow">01 · Arrival</p>
+      <h2>Step off the street</h2>
+      <p>A lit canopy, a landscaped forecourt and a double-height glass lobby.</p>
+      <dl><div><dt>Levels</dt><dd>32</dd></div><div><dt>Height</dt><dd>106 m</dd></div><div><dt>Valet</dt><dd>24/7</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="shot right" data-shot="Lobby">
+    <div class="card">
+      <p class="eyebrow">02 · Ground floor</p>
+      <h2>The grand lobby</h2>
+      <p>Marble underfoot, a timber concierge wall and suspended rings of light.</p>
+    </div>
+  </section>
+
+  <section class="shot" data-shot="Architecture">
+    <div class="card">
+      <p class="eyebrow">03 · Architecture</p>
+      <h2>Curves and bronze</h2>
+      <p>Wraparound balconies shade every home, lined with warm light and framed by full-height bronze fins.</p>
+    </div>
+  </section>
+
+  <section class="shot right" data-shot="Sky home">
+    <div class="card">
+      <p class="eyebrow">04 · Level 24</p>
+      <h2>Your city, framed</h2>
+      <p>The show residence: an open lounge and dining room wrapped in glass. Try it at sunset, then at night.</p>
+      <dl><div><dt>Carpet</dt><dd>1,940 ft²</dd></div><div><dt>Bedrooms</dt><dd>3</dd></div><div><dt>Ceiling</dt><dd>9.4 ft</dd></div></dl>
+    </div>
+  </section>
+
+  <section class="shot" data-shot="Rooftop">
+    <div class="card">
+      <p class="eyebrow">05 · Rooftop</p>
+      <h2>Swim at 106 metres</h2>
+      <p>An infinity pool and sun deck under an illuminated bronze crown.</p>
+    </div>
+  </section>
+
+  <section class="shot" data-shot="Availability">
+    <div class="card picker">
+      <p class="eyebrow">06 · Availability</p>
+      <h2 id="floor-name">Level 18</h2>
+      <p id="floor-type"></p>
+      <label>Drag, or tap the tower<input id="floor" type="range" min="2" max="32" value="18"></label>
+      <dl><div><dt>Area</dt><dd id="floor-area"></dd></div><div><dt>From</dt><dd id="floor-price"></dd></div><div><dt>Status</dt><dd id="floor-status"></dd></div></dl>
+      <div class="actions"><a class="btn primary" href="#contact">Enquire about this level</a></div>
+    </div>
+  </section>
+
+  <section class="solid" id="homes">
+    <p class="eyebrow">Sample listings</p>
+    <h2>Residences</h2>
+    <div class="grid">
+      <article class="property"><img data-view="4,2" alt="Sky residence lounge at sunset"><div><h3>3 BHK Panorama</h3><p>Levels 13–25 · 1,940 ft²</p><b>₹3.36 Cr onwards</b></div></article>
+      <article class="property"><img data-view="5,3" alt="Rooftop pool at night"><div><h3>4 BHK Sky Residence</h3><p>Levels 26–32 · 3,150 ft² · rooftop access</p><b>₹6.01 Cr onwards</b></div></article>
+      <article class="property"><img data-view="1,3" alt="Lobby entrance at night"><div><h3>2 BHK Skyline</h3><p>Levels 2–12 · 1,280 ft²</p><b>₹1.92 Cr onwards</b></div></article>
+    </div>
+  </section>
+
+  <section class="solid" id="finance">
+    <p class="eyebrow">Plan your purchase</p>
+    <h2>EMI calculator</h2>
+    <div class="two">
+      <div>
+        <label>Property price <output id="price-out"></output><input id="price" type="range" min="100" max="1500" step="5" value="340"></label>
+        <label>Down payment <output id="down-out"></output><input id="down" type="range" min="10" max="60" step="5" value="25"></label>
+        <label>Interest rate <output id="rate-out"></output><input id="rate" type="range" min="6" max="14" step="0.05" value="8.5"></label>
+        <label>Tenure <output id="years-out"></output><input id="years" type="range" min="5" max="30" value="20"></label>
+      </div>
+      <div class="result">
+        <p>Estimated monthly EMI</p>
+        <strong id="emi"></strong>
+        <p>Loan amount: <span id="loan"></span></p>
+        <p>Total interest: <span id="interest"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="solid" id="contact">
+    <p class="eyebrow">Private viewing</p>
+    <h2>Enquire about Meridian</h2>
+    <div class="two">
+      <form id="enquiry">
+        <label>Name<input name="name" required autocomplete="name"></label>
+        <label>Phone<input name="phone" type="tel" required autocomplete="tel"></label>
+        <label>Message<textarea name="message" rows="4"></textarea></label>
+        <button class="btn primary">Request a callback</button>
+        <p id="sent" role="status"></p>
+      </form>
+      <div>
+        <h3>Want this for your project?</h3>
+        <p>PandaPath is an AI product studio in Bangalore. We build interactive 3D property websites: guided tours, floor availability, finish selectors and lead capture.</p>
+        <p class="actions">
+          <a class="btn agency" href="https://wa.me/917411147986" target="_blank" rel="noopener">WhatsApp us</a>
+          <a class="btn" href="mailto:contactpanda@pandapath.in">contactpanda@pandapath.in</a>
+          <a class="btn" href="https://pandapath.in" target="_blank" rel="noopener">pandapath.in</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Demo website by PandaPath. Meridian Residences is a fictional concept; all images are concept renders, and prices, sizes and listings are illustrative. Render assets: Poly Haven (CC0), Khronos glTF sample models by Wayfair and Darmstadt Graphics Group (CC BY 4.0 / CC0), three.js textures.</footer>
+
+<div class="dock" role="toolbar" aria-label="Scene controls">
+  <button id="photo" aria-pressed="true">Photo view</button>
+  <div><button data-time="0" aria-pressed="false">Morning</button><button data-time="1" aria-pressed="false">Noon</button><button data-time="2" aria-pressed="true">Sunset</button><button data-time="3" aria-pressed="false">Night</button></div>
+  <i></i>
+  <div class="finishes"><button data-finish="ivory" aria-pressed="true">Ivory</button><button data-finish="sand" aria-pressed="false">Sand</button><button data-finish="slate" aria-pressed="false">Slate</button></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

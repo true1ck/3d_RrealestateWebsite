@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-single/
+render/assets/
+render/preview/
+__pycache__/
