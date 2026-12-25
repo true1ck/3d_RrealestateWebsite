@@ -27,9 +27,8 @@ export function initMedia(sections) {
       el.style.opacity = enabled ? opacity : 0;
       if (!enabled || !opacity) continue;
       cover = Math.max(cover, opacity);
-      if (el.tagName === 'VIDEO') {
-        const t = progress * (el.duration - 0.05);
-        if (Number.isFinite(t) && !el.seeking && Math.abs(el.currentTime - t) > 0.03) el.currentTime = t;
+      if (el.sequence) {
+        el.sequence.draw(progress);
       } else {
         el.style.transform = `scale(${1.04 + progress * 0.12})`;
       }
@@ -43,15 +42,10 @@ export function initMedia(sections) {
       for (const section of sections) {
         const file = manifest[section.dataset.shot];
         if (!file) continue;
-        const video = /\.(mp4|webm)$/i.test(file);
-        const el = document.createElement(video ? 'video' : 'img');
-        if (video) {
-          Object.assign(el, { muted: true, playsInline: true, preload: 'auto' });
-          el.addEventListener('loadeddata', () => update());
-          el.addEventListener('seeked', () => update());
-        }
+        const el = typeof file === 'string' ? document.createElement('img') : document.createElement('canvas');
+        if (typeof file !== 'string') el.sequence = frameSequence(el, file, () => update());
         el.addEventListener('error', () => { slots.delete(section); el.remove(); update(); });
-        el.src = `media/${file}`;
+        if (typeof file === 'string') el.src = `media/${file}`;
         layer.append(el);
         slots.set(section, el);
       }
@@ -61,4 +55,40 @@ export function initMedia(sections) {
     .catch(() => {}); // no manifest: 3D only
 
   return { update, covering: () => cover === 1 };
+}
+
+// A clip cut into numbered stills, drawn to a canvas. Scrolling picks the frame,
+// which stays smooth in every browser, unlike seeking a video.
+function frameSequence(canvas, { dir, frames }, onReady) {
+  const images = [];
+  const context = canvas.getContext('2d');
+  let wanted = 0, shown = -1;
+
+  function paint() {
+    // Nearest frame that has arrived, so early scrolling never shows a blank.
+    let i = wanted;
+    while (i > 0 && !images[i]?.naturalWidth) i--;
+    const image = images[i];
+    if (!image?.naturalWidth || i === shown) return;
+    if (canvas.width !== image.naturalWidth) [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+    context.drawImage(image, 0, 0);
+    shown = i;
+  }
+
+  function load(i) {
+    if (images[i]) return;
+    images[i] = new Image();
+    images[i].onload = () => { paint(); if (i === 0) onReady(); };
+    images[i].src = `media/${dir}${String(i + 1).padStart(4, '0')}.jpg`;
+  }
+  load(0);
+
+  return {
+    draw(progress) {
+      wanted = Math.round(progress * (frames - 1));
+      // Fetch the rest only once this stop is on screen.
+      for (let i = 0; i < frames; i++) load(i);
+      paint();
+    },
+  };
 }

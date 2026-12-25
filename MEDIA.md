@@ -9,7 +9,8 @@ Open Claude Code in this repo and paste:
 
 > Use the imagegen skill. For each stop in MEDIA.md, make the still with Nano Banana, then animate
 > it with Veo (landscape 16:9) using that still as the reference. Add each result with
-> `scripts/add-media.sh "<Stop>" <file>`, then run `npm run dev` and check the scroll.
+> `scripts/add-media.sh "<Stop>" <file>` (videos are cut into frames that play on scroll),
+> then run `npm run dev` and check the scroll.
 > Stop when the Veo allowance runs out and tell me what is left.
 
 One Gemini Pro window gives roughly 4 Veo clips, so do Skyline, Lobby, Sky home and Rooftop first.
