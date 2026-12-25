@@ -1,6 +1,6 @@
 // Filmed or AI-generated footage per tour stop. A stop listed in
 // public/media/manifest.json is covered by its clip or still, played by scrolling.
-// Stops without media keep the live 3D scene.
+// The Availability stop is drawn in the page itself, for the floor picker (picker.js).
 const clamp = (v) => Math.min(1, Math.max(0, v));
 // Value at `progress` (0 to 1) along evenly spaced keyframes.
 const along = (keys, progress) => {
@@ -19,17 +19,10 @@ function aim(el, subject) {
 export function initMedia(sections) {
   const layer = document.querySelector('#cinema');
   const slots = new Map();
-  let lastMid = 0, cover = 0, enabled = true;
-  const toggle = document.querySelector('#photo');
-  toggle.addEventListener('click', () => {
-    enabled = !enabled;
-    toggle.setAttribute('aria-pressed', enabled);
-    update();
-  });
+  let lastMid = 0;
 
   function update(mid = lastMid) {
     lastMid = mid;
-    cover = 0;
     let raised = 0;
     for (const [section, el] of slots) {
       const { offsetTop: top, offsetHeight: height } = section;
@@ -38,48 +31,49 @@ export function initMedia(sections) {
       const fade = innerHeight * 0.25;
       const first = section === sections[0];
       const opacity = Math.min(first ? 1 : clamp((mid - top + fade / 2) / fade), clamp((top + height - mid + fade / 2) / fade));
-      el.style.opacity = enabled ? opacity : 0;
-      if (!enabled || !opacity) continue;
-      cover = Math.max(cover, opacity);
+      el.style.opacity = opacity;
+      if (!opacity) continue;
       const { focus, raise } = section.dataset;
       if (raise !== undefined) raised = Math.max(raised, opacity);
       if (focus) aim(el, along(focus.split(' ').map(Number), progress) / 100);
       if (el.sequence) {
         el.sequence.draw(progress);
-      } else {
+      } else if (el.tagName === 'IMG') {
         el.style.transform = `scale(${1.04 + progress * 0.12})`;
       }
     }
-    // Backdrop behind the shortened frames, so the 3D canvas doesn't show under them.
+    // Darken what the shortened frames leave uncovered on phones.
     layer.style.setProperty('--raised', raised);
-    document.body.classList.toggle('filmed', cover > 0.5);
   }
 
-  fetch('media/manifest.json')
+  const manifest = fetch('media/manifest.json')
     .then((r) => (r.ok ? r.json() : {}))
-    .then((manifest) => {
-      for (const section of sections) {
-        const file = manifest[section.dataset.shot];
-        if (!file) continue;
-        const el = typeof file === 'string' ? document.createElement('img') : document.createElement('canvas');
-        el.classList.toggle('raised', 'raise' in section.dataset);
+    .catch(() => ({}));
+  manifest.then((list) => {
+    for (const section of sections) {
+      const file = list[section.dataset.shot];
+      let el = section.dataset.shot === 'Availability' ? document.querySelector('#tower-still') : null;
+      if (!el && !file) continue;
+      if (!el) {
+        el = document.createElement(typeof file === 'string' ? 'img' : 'canvas');
         if (typeof file !== 'string') el.sequence = frameSequence(el, file, () => update());
         el.addEventListener('error', () => { slots.delete(section); el.remove(); update(); });
         if (typeof file === 'string') el.src = `media/${file}`;
-        layer.append(el);
-        slots.set(section, el);
       }
-      document.body.classList.toggle('has-media', slots.size > 0);
-      update();
-    })
-    .catch(() => {}); // no manifest: 3D only
+      el.classList.toggle('raised', 'raise' in section.dataset);
+      layer.append(el);
+      slots.set(section, el);
+    }
+    update();
+    document.body.classList.add('ready');
+  });
 
-  return { update, covering: () => cover === 1 };
+  return { update, manifest };
 }
 
 // A clip cut into numbered stills, drawn to a canvas. Scrolling picks the frame,
 // which stays smooth in every browser, unlike seeking a video.
-function frameSequence(canvas, { dir, frames }, onReady) {
+export function frameSequence(canvas, { dir, frames }, onReady) {
   const images = [];
   const context = canvas.getContext('2d');
   let wanted = 0, shown = -1;

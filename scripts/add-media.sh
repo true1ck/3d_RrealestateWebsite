@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Usage: scripts/add-media.sh <Stop> <file>
-# Stops: Skyline Arrival Lobby Architecture "Sky home" Rooftop Availability
+# Stops: Skyline Arrival Lobby Architecture "Sky home" Rooftop Availability Orbit
 # Videos are cut into frames (FPS=24 by default) that play as the visitor scrolls.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 stop=$1 src=$2
-case "$stop" in Skyline|Arrival|Lobby|Architecture|"Sky home"|Rooftop|Availability) ;; *) echo "Unknown stop: $stop" >&2; exit 1 ;; esac
+case "$stop" in Skyline|Arrival|Lobby|Architecture|"Sky home"|Rooftop|Availability|Orbit) ;; *) echo "Unknown stop: $stop" >&2; exit 1 ;; esac
 slug=$(echo "$stop" | tr 'A-Z ' 'a-z-')
 case "$(echo "$src" | tr 'A-Z' 'a-z')" in
   *.mp4|*.mov|*.webm)

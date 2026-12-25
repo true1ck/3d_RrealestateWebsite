@@ -1,5 +1,4 @@
 const $ = (s) => document.querySelector(s);
-const $$ = (s) => [...document.querySelectorAll(s)];
 
 const inr = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
 
@@ -21,25 +20,7 @@ export function showFloor(level) {
   $('#floor-status').dataset.state = status;
 }
 
-export function initUI(world) {
-  const press = (buttons, active) => buttons.forEach((b) => b.setAttribute('aria-pressed', b === active));
-
-  const times = $$('[data-time]');
-  times.forEach((b) => b.addEventListener('click', () => { world.setTime(+b.dataset.time); press(times, b); }));
-
-  const finishes = $$('[data-finish]');
-  finishes.forEach((b) => b.addEventListener('click', () => { world.setFinish(b.dataset.finish); press(finishes, b); }));
-
-  const explore = $('#explore');
-  const setExplore = (on) => {
-    document.body.classList.toggle('exploring', on);
-    explore.setAttribute('aria-pressed', on);
-    explore.textContent = on ? 'Exit 3D explore' : 'Explore in 3D';
-    world.setExplore(on);
-  };
-  explore.addEventListener('click', () => setExplore(!document.body.classList.contains('exploring')));
-  addEventListener('keydown', (e) => e.key === 'Escape' && document.body.classList.contains('exploring') && setExplore(false));
-
+export function initUI() {
   const price = $('#price'), down = $('#down'), rate = $('#rate'), years = $('#years');
   function emi() {
     const loan = price.value * 1e5 * (1 - down.value / 100);
@@ -63,16 +44,10 @@ export function initUI(world) {
   });
 }
 
-// Hide the scene controls once the visitor scrolls past the 3D tour, and note
-// when a card is underneath them (phones hide them then; see style.css).
+// Hide the tour rail once the visitor scrolls past the tour.
 function placeControls() {
   const homes = document.querySelector('#homes');
   document.body.classList.toggle('past-tour', homes.getBoundingClientRect().top < innerHeight * 0.6);
-  const dock = document.querySelector('.dock').getBoundingClientRect();
-  document.body.classList.toggle('dock-covered', $$('.shot .card, .shot .hero').some((card) => {
-    const box = card.getBoundingClientRect();
-    return box.top < dock.bottom && box.bottom > dock.top && box.left < dock.right && box.right > dock.left;
-  }));
 }
 addEventListener('scroll', placeControls, { passive: true });
 addEventListener('resize', placeControls);

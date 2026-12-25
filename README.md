@@ -1,19 +1,17 @@
-# Meridian Residences: a PandaPath 3D real estate demo
+# Meridian Residences: a PandaPath real estate demo
 
-A scroll-driven tour of a fictional 32-level tower, rendered live with Three.js.
+A scroll-driven video tour of a fictional 32-level tower.
 
 - Tour: skyline, arrival, lobby, architecture, sky residence, rooftop, availability
-- Morning / noon / sunset / night, and three facade finishes
-- Free-orbit "Explore in 3D", hotspot labels, floor picker
+- AI-generated clips that play as you scroll (see [MEDIA.md](MEDIA.md))
+- Floor picker on a still of the tower
+- "Rotate the tower": drag to look round, shown once an `Orbit` clip is added
 - Residences, EMI calculator, enquiry form, PandaPath contact links
-- Path-traced stills per stop (Blender Cycles), with a switch back to live 3D
-- Drop-in filmed or AI-generated footage per stop (see [MEDIA.md](MEDIA.md))
 
 ```bash
 npm install
 npm run dev            # local preview
 npm run build          # static site in dist/
-npm run build:single   # one self-contained HTML in dist-single/ (3D only)
 ```
 
 The project, prices, sizes and availability are illustrative. The enquiry form sends nothing;

@@ -3,16 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PandaPath — 3D Real Estate Experience</title>
-<meta name="claude:search" content="Demo real estate website with a scroll-driven tour of a fictional residential tower in 3D, with rendered views, a floor picker and an EMI calculator. Dark, dusk-toned, gold accents. A property showcase or virtual tour.">
-<meta name="description" content="Demo: walk through a property in real-time 3D, built by PandaPath.">
+<title>PandaPath — Real Estate Experience</title>
+<meta name="claude:search" content="Demo real estate website with a scroll-driven tour of a fictional residential tower, with AI-generated concept video, a floor picker and an EMI calculator. Dark, dusk-toned, gold accents. A property showcase or virtual tour.">
+<meta name="description" content="Demo: take a scroll-driven video tour of a property, built by PandaPath.">
 </head>
 <body>
-<div id="loader"><strong>PANDAPATH</strong><span>Building your residence in 3D…</span></div>
-<canvas id="stage" aria-label="Interactive 3D model of the demo tower"></canvas>
-<div id="veil" aria-hidden="true"></div>
-<div id="cinema" aria-hidden="true"></div>
-<div id="labels" aria-hidden="true"></div>
+<div id="loader"><strong>PANDAPATH</strong><span>Loading your tour…</span></div>
+<div id="cinema" aria-hidden="true">
+  <svg id="tower-still" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+    <image href="media/availability.jpg" width="1280" height="720"/>
+    <polygon id="floor-band"/>
+  </svg>
+</div>
+<div id="rotate" hidden><canvas aria-label="The tower from different angles"></canvas><p>Drag to rotate</p></div>
 
 <header>
   <a class="brand" href="#top">
@@ -20,12 +23,10 @@
     PandaPath
   </a>
   <nav><a href="#tour">Tour</a><a href="#homes">Residences</a><a href="#finance">Finance</a><a href="#contact">Enquire</a></nav>
-  <button id="explore" aria-pressed="false">Explore in 3D</button>
+  <button id="explore" aria-pressed="false" hidden>Rotate the tower</button>
 </header>
 
 <nav id="rail" aria-label="Tour stops"></nav>
-<p id="meter" aria-live="off"><small>Now viewing</small><b id="level">Level 2</b></p>
-
 <main id="top">
   <!-- Framing on tall screens, which crop most of a 16:9 frame's width. data-focus: where the subject is,
        in % from the frame's left edge, at evenly spaced points of the stop's scroll. data-raise: the subject
@@ -68,7 +69,7 @@
     <div class="card">
       <p class="eyebrow">04 · Level 24</p>
       <h2>Your city, framed</h2>
-      <p>The show residence: an open lounge and dining room wrapped in glass. Switch off Photo view to see it live at night.</p>
+      <p>The show residence: an open lounge and dining room wrapped in glass.</p>
       <dl><div><dt>Carpet</dt><dd>1,940 ft²</dd></div><div><dt>Bedrooms</dt><dd>3</dd></div><div><dt>Ceiling</dt><dd>9.4 ft</dd></div></dl>
     </div>
   </section>
@@ -81,7 +82,7 @@
     </div>
   </section>
 
-  <section class="shot" data-shot="Availability">
+  <section class="shot" data-shot="Availability" data-raise>
     <div class="card picker">
       <p class="eyebrow">06 · Availability</p>
       <h2 id="floor-name">Level 18</h2>
@@ -134,7 +135,7 @@
       </form>
       <div>
         <h3>Want this for your project?</h3>
-        <p>PandaPath is an AI product studio in Bangalore. We build interactive 3D property websites: guided tours, floor availability, finish selectors and lead capture.</p>
+        <p>PandaPath is an AI product studio in Bangalore. We build interactive property websites: guided video tours, floor availability and lead capture.</p>
         <p class="actions">
           <a class="btn agency" href="https://wa.me/917411147986" target="_blank" rel="noopener">WhatsApp us</a>
           <a class="btn" href="mailto:contactpanda@pandapath.in">contactpanda@pandapath.in</a>
@@ -147,12 +148,6 @@
 
 <footer>Demo website by PandaPath. Meridian Residences is a fictional concept. Tour images and video are AI-generated concept visuals, and prices, sizes and listings are illustrative.</footer>
 
-<div class="dock" role="toolbar" aria-label="Scene controls">
-  <button id="photo" aria-pressed="true">Photo view</button>
-  <div><button data-time="0" aria-pressed="false">Morning</button><button data-time="1" aria-pressed="false">Noon</button><button data-time="2" aria-pressed="true">Sunset</button><button data-time="3" aria-pressed="false">Night</button></div>
-  <i></i>
-  <div class="finishes"><button data-finish="ivory" aria-pressed="true">Ivory</button><button data-finish="sand" aria-pressed="false">Sand</button><button data-finish="slate" aria-pressed="false">Slate</button></div>
-</div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

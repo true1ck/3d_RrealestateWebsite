@@ -1,7 +1,6 @@
 # Making the tour photoreal
 
-The live 3D is real-time geometry: interactive, but it looks like a good render, not a photograph.
-For photographic realism, generate one image and one clip per stop and drop them in.
+Each tour stop plays a clip generated from a still. Generate them and drop them in.
 
 ## Run this on your Mac
 
@@ -33,7 +32,8 @@ Clip rules: one continuous slow camera move, no cuts, no morphing, building geom
 | Architecture | Close view of the curved balconies and bronze fins of the same tower | Vertical rise from level 5 to level 25 |
 | Sky home | Level-24 living and dining room with curved floor-to-ceiling glass, cream sofa, marble round table, city lights outside | Slow walk toward the glass |
 | Rooftop | Rooftop infinity pool and sun deck under a bronze pergola, city below | Low glide across the water toward the skyline |
-| Availability | (leave empty: this stop needs the 3D floor picker) | |
+| Availability | A frame from the Skyline clip, saved as `public/media/availability.jpg`; re-measure the floor positions in `src/picker.js` if you replace it | |
+| Orbit | The Skyline still | Slow drone arc round the front of the tower, left to right, tower kept centred and unchanged |
 
 ## Before showing customers
 

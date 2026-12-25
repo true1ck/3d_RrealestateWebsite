@@ -3,9 +3,7 @@
 * { box-sizing:border-box; margin:0; padding:0; }
 html { scroll-behavior:smooth; }
 body { font-family:'Manrope Variable', system-ui, sans-serif; color:var(--ink); background:#0d0f13; line-height:1.6; overflow-x:hidden; }
-#stage { position:fixed; inset:0; width:100vw; height:100vh; height:100lvh; display:block; touch-action:pan-y; }
 body.exploring { overflow:hidden; }
-body.exploring #stage { z-index:2; touch-action:none; cursor:grab; }
 body.exploring main, body.exploring footer { visibility:hidden; }
 a { color:inherit; text-decoration:none; }
 
@@ -26,14 +24,6 @@ button:hover, .btn:hover { border-color:var(--gold); }
 button[aria-pressed=true], .btn.primary { background:var(--gold); color:#1a1408; border-color:var(--gold); }
 :focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
 
-.dock { position:fixed; z-index:5; left:50%; bottom:max(1rem, env(safe-area-inset-bottom)); transform:translateX(-50%);
-  display:flex; gap:.8rem; align-items:center; background:var(--panel); backdrop-filter:blur(16px); border:1px solid var(--line);
-  border-radius:99px; padding:.4rem; white-space:nowrap; max-width:calc(100vw - 1rem); overflow-x:auto; }
-.dock div { display:flex; gap:.15rem; }
-.dock button { border:0; background:transparent; padding:.5rem .8rem; }
-.dock button[aria-pressed=true] { background:var(--gold); }
-.dock i { width:1px; height:22px; background:var(--line); flex:none; }
-
 main { position:relative; z-index:1; }
 .shot { min-height:135vh; display:flex; align-items:center; padding:6rem clamp(1rem,6vw,6rem); }
 .shot:first-child { min-height:100vh; align-items:flex-end; padding-bottom:8rem; }
@@ -51,9 +41,6 @@ dt { font-size:.7rem; color:var(--muted); text-transform:uppercase; letter-spaci
 dd { font:500 1.6rem var(--serif); }
 .actions { display:flex; gap:.7rem; margin-top:1.5rem; flex-wrap:wrap; }
 
-#labels { position:fixed; inset:0; z-index:1; pointer-events:none; }
-.label { position:absolute; left:0; top:0; background:var(--panel); border:1px solid var(--gold); border-radius:99px; padding:.25rem .7rem; font-size:.72rem; white-space:nowrap; opacity:0; transition:opacity .4s; }
-
 .solid { position:relative; background:#0d0f13; padding:6rem clamp(1rem,6vw,6rem); }
 .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1.5rem; margin-top:2rem; }
 .property { border:1px solid var(--line); border-radius:18px; overflow:hidden; background:#14171d; }
@@ -70,58 +57,44 @@ input[type=range] { width:100%; accent-color:var(--gold); margin-top:.4rem; }
 input:not([type=range]), textarea { width:100%; margin-top:.3rem; padding:.8rem 1rem; background:#14171d; color:var(--ink); border:1px solid var(--line); border-radius:12px; font:inherit; }
 #sent { margin-top:1rem; color:var(--gold); }
 footer { position:relative; z-index:1; background:#08090c; padding:2rem clamp(1rem,6vw,6rem) 7rem; color:var(--muted); font-size:.78rem; }
-body.past-tour .dock { display:none; }
-.no-webgl #stage, .no-webgl .dock { display:none; }
-.no-webgl .shot { min-height:auto; }
 
 @media (max-width:800px) {
   nav { display:none; }
   .shot { align-items:flex-end; padding:5rem 1rem 6rem; }
   .card { padding:1.3rem; }
   .hero p:not(.eyebrow) { color:var(--ink); }
-  .dock { gap:.3rem; }
-  .dock button { padding:.45rem .55rem; font-size:.72rem; }
-  .dock .finishes, .dock .finishes + i { display:none; }
-  /* Cards sit at the bottom on phones, so the scene controls go under the header,
-     and step aside while a card scrolls past them. */
-  body:not(.exploring) .dock { top:4.25rem; right:1rem; bottom:auto; left:auto; transform:none; transition:opacity .2s, visibility .2s; }
-  .dock-covered:not(.exploring) .dock { opacity:0; visibility:hidden; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
 
 .brand img { background:#fff; border-radius:50%; }
-#veil { position:fixed; inset:0; z-index:0; background:#07090d; opacity:0; pointer-events:none; }
 #rail { position:fixed; z-index:4; right:1.1rem; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:.2rem; align-items:flex-end; }
 #rail button { display:flex; align-items:center; gap:.6rem; background:none; border:0; padding:.35rem 0; backdrop-filter:none; font-weight:600; font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; }
 #rail button::after { content:''; width:8px; height:8px; border-radius:50%; border:1px solid var(--gold); }
 #rail button.on::after { background:var(--gold); box-shadow:0 0 0 4px rgba(224,185,120,.25); }
 #rail span { opacity:0; transition:opacity .25s; text-shadow:0 1px 8px #000; }
 #rail button.on span, #rail button:hover span, #rail button:focus-visible span { opacity:1; }
-#meter { position:fixed; z-index:4; right:1.4rem; bottom:1.2rem; text-align:right; pointer-events:none; text-shadow:0 1px 10px #000; }
-#meter small { display:block; font-size:.62rem; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
-#meter b { font:500 2rem var(--serif); }
 .picker { min-width:min(24rem,100%); }
 .picker label { margin-top:1rem; }
 .picker dd { font-size:1.25rem; }
 #floor-status[data-state=Available] { color:#7ee2a8; }
 #floor-status[data-state=Sold] { color:#ff8a80; }
 .btn.agency { background:#22d3ee; border-color:#22d3ee; color:#05070d; }
-.exploring #rail, .exploring #meter, .past-tour #rail, .past-tour #meter, .no-webgl #rail, .no-webgl #meter { display:none; }
-.exploring #veil { display:none; }
-@media (max-width:1100px) { #meter { display:none; } }
+.exploring #rail, .past-tour #rail { display:none; }
 @media (max-width:800px) { #rail { right:.5rem; } #rail span { display:none; } }
 
 #cinema { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
 #cinema > * { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
-.exploring #cinema, .filmed #labels, .filmed #meter { display:none; }
-#photo { display:none; }
-.has-media #photo { display:block; }
-.exploring #photo { display:none; }
-/* Time of day and finish only change the live model. */
-.filmed .dock div, .filmed .dock i { display:none; }
+.exploring #cinema { display:none; }
+#floor-band { fill:rgba(79,227,255,.34); stroke:#4fe3ff; stroke-width:1.5; }
+#explore[hidden], #rotate[hidden] { display:none; }
+#rotate { position:fixed; inset:0; z-index:2; background:#07090d; touch-action:none; cursor:grab; user-select:none; }
+#rotate canvas { width:100%; height:100%; object-fit:cover; }
+#rotate p { position:absolute; left:0; right:0; bottom:max(1.5rem, env(safe-area-inset-bottom)); text-align:center; text-shadow:0 1px 10px #000; }
 @media (max-width:800px) and (orientation:portrait) {
   #cinema { background:rgb(7 9 13 / var(--raised, 0)); }
   #cinema > .raised { height:80%; mask-image:linear-gradient(#000 80%, transparent); }
+  /* The whole tower has to sit above the card, so every floor can be picked. */
+  #cinema > #tower-still { height:50%; mask-image:linear-gradient(#000 92%, transparent); }
 }
 /* Keep the desktop hero subtitle clear of the tower. */
 @media (min-width:801px) { .hero p:not(.eyebrow) { max-width:min(28rem, 38vw); } }
