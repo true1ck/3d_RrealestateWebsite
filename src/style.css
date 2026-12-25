@@ -125,3 +125,8 @@ body.past-tour .dock { display:none; }
 }
 /* Keep the desktop hero subtitle clear of the tower. */
 @media (min-width:801px) { .hero p:not(.eyebrow) { max-width:min(28rem, 38vw); } }
+
+/* Darken behind the headline so it reads over the footage. */
+@media (min-width:801px) {
+  .shot:first-child { background:linear-gradient(90deg, rgba(8,10,16,.72), rgba(8,10,16,.4) 40%, transparent 68%); }
+}

@@ -182,34 +182,6 @@ function start() {
   });
   pick(picked);
 
-  // Portfolio thumbnails are photographed from the live scene.
-  function snapshots() {
-    const shots = [...document.querySelectorAll('img[data-view]')];
-    const keep = time;
-    for (const img of shots) {
-      const [shot, when] = img.dataset.view.split(',').map(Number);
-      world.marker.visible = false;
-      time = wantedTime = when;
-      envTime = -1;
-      applyTime();
-      const s = SHOTS[shot];
-      camera.position.set(...s.p);
-      camera.fov = 42;
-      camera.lookAt(...s.t);
-      camera.updateProjectionMatrix();
-      composer.render();
-      const c = document.createElement('canvas');
-      c.width = 720; c.height = 480;
-      const scale = Math.max(c.width / canvas.width, c.height / canvas.height);
-      const sw = c.width / scale, sh = c.height / scale;
-      c.getContext('2d').drawImage(canvas, (canvas.width - sw) / 2, (canvas.height - sh) / 2, sw, sh, 0, 0, c.width, c.height);
-      img.src = c.toDataURL('image/jpeg', 0.86);
-    }
-    time = wantedTime = keep;
-    envTime = -1;
-    resize();
-  }
-
   const exploring = () => orbit.enabled;
   initUI({
     setTime: (t) => (wantedTime = t),
@@ -225,7 +197,6 @@ function start() {
   });
 
   applyTime();
-  snapshots();
 
   const clock = new THREE.Timer();
   renderer.setAnimationLoop((stamp) => {
