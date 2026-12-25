@@ -2,6 +2,19 @@
 // public/media/manifest.json is covered by its clip or still, played by scrolling.
 // Stops without media keep the live 3D scene.
 const clamp = (v) => Math.min(1, Math.max(0, v));
+// Value at `progress` (0 to 1) along evenly spaced keyframes.
+const along = (keys, progress) => {
+  const at = progress * (keys.length - 1), i = Math.floor(at);
+  return keys[i] + ((keys[i + 1] ?? keys[i]) - keys[i]) * (at - i);
+};
+
+// On a tall box, slide the 16:9 frame sideways so the subject stays in view.
+// Wide screens keep the plain centre crop.
+function aim(el, subject) {
+  const { clientWidth: width, clientHeight: height } = el;
+  const visible = width / (height * 16 / 9);
+  el.style.objectPosition = width < height ? `${clamp((subject - visible / 2) / (1 - visible)) * 100}% 50%` : '';
+}
 
 export function initMedia(sections) {
   const layer = document.querySelector('#cinema');
@@ -17,6 +30,7 @@ export function initMedia(sections) {
   function update(mid = lastMid) {
     lastMid = mid;
     cover = 0;
+    let raised = 0;
     for (const [section, el] of slots) {
       const { offsetTop: top, offsetHeight: height } = section;
       const progress = clamp((mid - top) / height);
@@ -27,12 +41,17 @@ export function initMedia(sections) {
       el.style.opacity = enabled ? opacity : 0;
       if (!enabled || !opacity) continue;
       cover = Math.max(cover, opacity);
+      const { focus, raise } = section.dataset;
+      if (raise !== undefined) raised = Math.max(raised, opacity);
+      if (focus) aim(el, along(focus.split(' ').map(Number), progress) / 100);
       if (el.sequence) {
         el.sequence.draw(progress);
       } else {
         el.style.transform = `scale(${1.04 + progress * 0.12})`;
       }
     }
+    // Backdrop behind the shortened frames, so the 3D canvas doesn't show under them.
+    layer.style.setProperty('--raised', raised);
     document.body.classList.toggle('filmed', cover > 0.5);
   }
 
@@ -43,6 +62,7 @@ export function initMedia(sections) {
         const file = manifest[section.dataset.shot];
         if (!file) continue;
         const el = typeof file === 'string' ? document.createElement('img') : document.createElement('canvas');
+        el.classList.toggle('raised', 'raise' in section.dataset);
         if (typeof file !== 'string') el.sequence = frameSequence(el, file, () => update());
         el.addEventListener('error', () => { slots.delete(section); el.remove(); update(); });
         if (typeof file === 'string') el.src = `media/${file}`;

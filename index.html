@@ -27,7 +27,10 @@
 <p id="meter" aria-live="off"><small>Now viewing</small><b id="level">Level 2</b></p>
 
 <main id="top">
-  <section class="shot" data-shot="Skyline">
+  <!-- Framing on tall screens, which crop most of a 16:9 frame's width. data-focus: where the subject is,
+       in % from the frame's left edge, at evenly spaced points of the stop's scroll. data-raise: the subject
+       sits low, so phones shorten the frame to keep it above the card. Re-check both if the footage changes. -->
+  <section class="shot" data-shot="Skyline" data-focus="59">
     <div class="hero">
       <p class="eyebrow">PandaPath presents · Concept tower</p>
       <h1>Live above<br>the ordinary.</h1>
@@ -36,7 +39,7 @@
     </div>
   </section>
 
-  <section class="shot" data-shot="Arrival" id="tour">
+  <section class="shot" data-shot="Arrival" id="tour" data-focus="50 46" data-raise>
     <div class="card">
       <p class="eyebrow">01 · Arrival</p>
       <h2>Step off the street</h2>
@@ -45,7 +48,7 @@
     </div>
   </section>
 
-  <section class="shot right" data-shot="Lobby">
+  <section class="shot right" data-shot="Lobby" data-focus="42 42 44">
     <div class="card">
       <p class="eyebrow">02 · Ground floor</p>
       <h2>The grand lobby</h2>
@@ -53,7 +56,7 @@
     </div>
   </section>
 
-  <section class="shot" data-shot="Architecture">
+  <section class="shot" data-shot="Architecture" data-focus="58">
     <div class="card">
       <p class="eyebrow">03 · Architecture</p>
       <h2>Curves and bronze</h2>
@@ -61,7 +64,7 @@
     </div>
   </section>
 
-  <section class="shot right" data-shot="Sky home">
+  <section class="shot right" data-shot="Sky home" data-focus="32 30 40 55 55">
     <div class="card">
       <p class="eyebrow">04 · Level 24</p>
       <h2>Your city, framed</h2>
@@ -70,7 +73,7 @@
     </div>
   </section>
 
-  <section class="shot" data-shot="Rooftop">
+  <section class="shot" data-shot="Rooftop" data-focus="38" data-raise>
     <div class="card">
       <p class="eyebrow">05 · Rooftop</p>
       <h2>Swim at 106 metres</h2>

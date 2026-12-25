@@ -63,8 +63,16 @@ export function initUI(world) {
   });
 }
 
-// Hide the scene controls once the visitor scrolls past the 3D tour.
-addEventListener('scroll', () => {
+// Hide the scene controls once the visitor scrolls past the 3D tour, and note
+// when a card is underneath them (phones hide them then; see style.css).
+function placeControls() {
   const homes = document.querySelector('#homes');
   document.body.classList.toggle('past-tour', homes.getBoundingClientRect().top < innerHeight * 0.6);
-}, { passive: true });
+  const dock = document.querySelector('.dock').getBoundingClientRect();
+  document.body.classList.toggle('dock-covered', $$('.shot .card, .shot .hero').some((card) => {
+    const box = card.getBoundingClientRect();
+    return box.top < dock.bottom && box.bottom > dock.top && box.left < dock.right && box.right > dock.left;
+  }));
+}
+addEventListener('scroll', placeControls, { passive: true });
+addEventListener('resize', placeControls);

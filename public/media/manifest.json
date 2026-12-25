@@ -1,8 +1,26 @@
 {
-  "Skyline": "skyline.jpg",
-  "Arrival": "arrival.jpg",
-  "Lobby": "lobby.jpg",
-  "Architecture": "architecture.jpg",
-  "Sky home": "sky-home.jpg",
-  "Rooftop": "rooftop.jpg"
+  "Skyline": {
+    "dir": "skyline/",
+    "frames": 120
+  },
+  "Arrival": {
+    "dir": "arrival/",
+    "frames": 71
+  },
+  "Lobby": {
+    "dir": "lobby/",
+    "frames": 120
+  },
+  "Architecture": {
+    "dir": "architecture/",
+    "frames": 90
+  },
+  "Sky home": {
+    "dir": "sky-home/",
+    "frames": 120
+  },
+  "Rooftop": {
+    "dir": "rooftop/",
+    "frames": 75
+  }
 }
