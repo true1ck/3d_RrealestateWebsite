@@ -28,13 +28,13 @@ function slabGeo(a, b, h) {
 }
 
 // Open vertical band following the plan; u runs once around the perimeter.
-function bandGeo(a, b, h, uOffset = 0) {
+function bandGeo(a, b, h, uOffset = 0, v0 = 0, v1 = 1) {
   const pts = plan(a, b);
   const pos = [], uv = [], index = [];
   for (let i = 0; i <= pts.length; i++) {
     const p = pts[i % pts.length], u = i / pts.length + uOffset;
     pos.push(p.x, 0, -p.y, p.x, h, -p.y);
-    uv.push(u, 0, u, 1);
+    uv.push(u, v0, u, v1);
     if (i < pts.length) { const k = i * 2; index.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   }
   const g = new THREE.BufferGeometry();
@@ -45,26 +45,82 @@ function bandGeo(a, b, h, uOffset = 0) {
   return g;
 }
 
-function windowTexture(cols, rows, litShare) {
-  const c = document.createElement('canvas');
-  c.width = cols * 16; c.height = rows * 32;
-  const g = c.getContext('2d');
-  g.fillStyle = '#000';
-  g.fillRect(0, 0, c.width, c.height);
-  for (let x = 0; x < cols; x++) for (let y = 0; y < rows; y++) {
-    if (rand() > litShare) continue;
-    const warm = rand() > 0.18, k = 0.45 + rand() * 0.55;
-    g.fillStyle = `rgb(${(warm ? [255, 190, 116] : [180, 214, 255]).map((v) => Math.round(v * k)).join()})`;
-    g.fillRect(x * 16 + 1, y * 32 + 4, 14, 24);
-    g.fillStyle = 'rgba(0,0,0,0.5)'; // curtains and furniture silhouettes
-    g.fillRect(x * 16 + 1 + rand() * 9, y * 32 + 4, 3 + rand() * 4, 24);
-    g.fillRect(x * 16 + 1, y * 32 + 22, 14 * rand(), 6);
-  }
+function canvasTexture(c) {
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
+}
+
+// Night windows. Panes are grouped into rooms; most rooms are dark, and lit ones
+// differ in colour, brightness, curtains and furniture, one row per storey.
+function windowTexture(cols, rows, litShare, w = 32, h = 64) {
+  const c = document.createElement('canvas');
+  c.width = cols * w; c.height = rows * h;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, c.width, c.height);
+  const tones = [[255, 176, 98], [255, 196, 128], [255, 214, 164], [236, 232, 220], [170, 198, 255]];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols;) {
+    const span = Math.min(cols - x, 2 + Math.floor(rand() * 4));
+    if (rand() < litShare) {
+      const tone = tones[Math.floor(rand() ** 1.5 * tones.length)], k = 0.22 + rand() ** 1.6 * 0.7;
+      const rgb = (m) => `rgb(${tone.map((v) => Math.round(v * k * m)).join()})`;
+      const left = x * w, top = y * h, width = span * w;
+      // Ceiling is brightest, floor falls into shadow.
+      const fall = g.createLinearGradient(0, top, 0, top + h);
+      fall.addColorStop(0, rgb(1)); fall.addColorStop(0.35, rgb(0.72)); fall.addColorStop(1, rgb(0.28));
+      g.fillStyle = fall;
+      g.fillRect(left + 1, top + h * 0.08, width - 2, h * 0.84);
+      const lamp = left + rand() * width, glow = g.createRadialGradient(lamp, top + h * 0.3, 0, lamp, top + h * 0.3, h * 0.6);
+      glow.addColorStop(0, 'rgba(255,224,180,0.45)'); glow.addColorStop(1, 'rgba(255,224,180,0)');
+      g.fillStyle = glow;
+      g.fillRect(left + 1, top + h * 0.08, width - 2, h * 0.84);
+      for (let p = 0; p < span; p++) {
+        if (rand() < 0.3) { // drawn curtain with soft folds
+          for (let f = 0; f < w; f += 4) {
+            g.fillStyle = `rgba(30,18,10,${0.25 + rand() * 0.45})`;
+            g.fillRect(left + p * w + f, top + h * 0.08, 2 + rand() * 2, h * 0.84);
+          }
+        }
+      }
+      g.fillStyle = 'rgba(12,8,6,0.7)'; // furniture silhouettes
+      for (let n = 0; n < span; n++) {
+        const fh = h * (0.1 + rand() * 0.22);
+        g.fillRect(left + rand() * (width - w * 0.7), top + h * 0.92 - fh, w * (0.2 + rand() * 0.7), fh);
+      }
+    }
+    x += span;
+  }
+  return canvasTexture(c);
+}
+
+// Street grid seen from above: sodium lamps along every road between blocks.
+function streetTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 1024;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, 1024, 1024);
+  const step = 1024 / 10; // ten 26 m blocks per tile, streets on the tile edges
+  const dot = (x, y, r, color) => {
+    const glow = g.createRadialGradient(x, y, 0, x, y, r);
+    glow.addColorStop(0, color); glow.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = glow;
+    g.fillRect(x - r, y - r, r * 2, r * 2);
+  };
+  for (let i = 0; i <= 10; i++) {
+    const a = i * step;
+    g.fillStyle = 'rgba(255,150,70,0.09)';
+    g.fillRect(a - 9, 0, 18, 1024); g.fillRect(0, a - 9, 1024, 18);
+    for (let b = 0; b < 1024; b += 34) {
+      dot(a + (rand() - 0.5) * 14, b + rand() * 12, 11, `rgba(255,170,86,${0.45 + rand() * 0.5})`);
+      dot(b + rand() * 12, a + (rand() - 0.5) * 14, 11, `rgba(255,170,86,${0.45 + rand() * 0.5})`);
+    }
+  }
+  for (let i = 0; i < 900; i++) dot(rand() * 1024, rand() * 1024, 2 + rand() * 5, rand() > 0.25 ? 'rgba(255,190,120,0.8)' : 'rgba(180,210,255,0.8)');
+  return canvasTexture(c);
 }
 
 export function buildScene(scene, { lowPower }) {
@@ -73,7 +129,7 @@ export function buildScene(scene, { lowPower }) {
     facade: std({ map: tex.concrete('#e9e4da'), roughness: 0.55 }),
     bronze: std({ color: 0x8a6a48, roughness: 0.35, metalness: 0.75 }),
     dark: std({ color: 0x1f2127, roughness: 0.4, metalness: 0.6 }),
-    curtain: std({ color: 0x1b2a3c, roughness: 0.06, metalness: 0.85, emissive: 0xffffff, emissiveMap: windowTexture(64, 1, 0.55), envMapIntensity: 1.6 }),
+    curtain: std({ color: 0x1b2a3c, roughness: 0.06, metalness: 0.85, emissive: 0xffffff, emissiveMap: windowTexture(64, FLOORS - 1, 0.52), envMapIntensity: 1.6 }),
     marble: std({ map: tex.tiles('#e4dccd', [6, 5], 3), roughness: 0.12, metalness: 0.1 }),
     wood: std({ map: tex.planks(), roughness: 0.5 }),
     deck: std({ map: tex.planks([140, 98, 66], [4, 4], 10), roughness: 0.6 }),
@@ -87,7 +143,10 @@ export function buildScene(scene, { lowPower }) {
       color: 0x9fc4d8, roughness: 0.02, metalness: 0.1, transparent: true,
       opacity: 0.12, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.8,
     }),
+    crown: std({ color: 0x8a6a48, roughness: 0.35, metalness: 0.7, emissive: 0xffa04a, emissiveIntensity: 0 }),
+    lobby: std({ color: 0x6b5238, roughness: 0.8, emissive: 0xffb869, emissiveIntensity: 0, transparent: true, opacity: 0.55 }),
     glow: std({ color: 0x111111, emissive: 0xffc27a, emissiveIntensity: 1 }),
+    edge: std({ color: 0x55504a, roughness: 0.5, emissive: 0xffc98a, emissiveIntensity: 0.1 }),
   };
 
   const tower = new THREE.Group();
@@ -125,10 +184,10 @@ export function buildScene(scene, { lowPower }) {
   for (let level = 2; level <= FLOORS + 1; level++) {
     const y = floorY(level);
     mesh(slab, M.facade, 0, y - 0.34, 0);
-    mesh(edge, M.glow, 0, y - 0.33, 0).castShadow = false;
+    mesh(edge, M.edge, 0, y - 0.33, 0).castShadow = false;
     if (level > FLOORS) break;
     mesh(rail, M.glass, 0, y, 0);
-    if (level !== SKY_LEVEL) mesh(bandGeo(12.3, 7.4, FLOOR_H - 0.34, rand()), M.curtain, 0, y, 0);
+    if (level !== SKY_LEVEL) mesh(bandGeo(12.3, 7.4, FLOOR_H - 0.34, rand(), (level - 2) / (FLOORS - 1), (level - 1) / (FLOORS - 1)), M.curtain, 0, y, 0);
   }
   // Mullions and bronze fins, skipping the show residence
   const outline = plan(12.36, 7.46, 48);
@@ -243,6 +302,15 @@ export function buildScene(scene, { lowPower }) {
     box(0.06, 0.04, 14, M.glow, x, ry + 4.43, 0);
   }
 
+  // Crown screen of slim bronze blades, washed with light at night
+  const crown = plan(13.7, 8.7, 72);
+  instanced(new THREE.BoxGeometry(0.16, 6.2, 0.16), M.crown, crown.length, (d, i) => d.position.set(crown[i].x, ry + 3.1, -crown[i].y));
+  mesh(bandGeo(13.75, 8.75, 0.14), M.crown, 0, ry + 6.15, 0);
+  // Vertical bronze fins screening the two narrow ends
+  const ends = plan(14.05, 9.05, 144).filter((p) => Math.abs(p.x) > 12.6);
+  instanced(new THREE.BoxGeometry(0.14, ROOF_Y - BASE, 0.14), M.bronze, ends.length, (d, i) => d.position.set(ends[i].x, (ROOF_Y + BASE) / 2, -ends[i].y));
+  mesh(bandGeo(9, 5.2, BASE - 0.9), M.lobby, 0, 0.35, 0);
+
   // Highlight band for the floor picker
   const marker = new THREE.Mesh(bandGeo(14.25, 9.25, FLOOR_H - 0.34), new THREE.MeshBasicMaterial({
     color: 0x4fe3ff, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false,
@@ -251,7 +319,10 @@ export function buildScene(scene, { lowPower }) {
   tower.add(marker);
 
   // ---------- Grounds and city ----------
-  const ground = mesh(new THREE.CircleGeometry(700, 72), std({ color: 0x272a30, roughness: 0.92 }), 0, -0.05, 0, scene);
+  const streets = streetTexture();
+  streets.repeat.setScalar(1400 / 260);
+  streets.offset.setScalar(THREE.MathUtils.euclideanModulo(-713 / 260, 1));
+  const ground = mesh(new THREE.CircleGeometry(700, 72), std({ color: 0x1c1e23, roughness: 0.92, emissive: 0xffffff, emissiveMap: streets, emissiveIntensity: 0 }), 0, -0.05, 0, scene);
   ground.rotation.x = -Math.PI / 2;
   ground.castShadow = false;
   box(46, 0.1, 40, M.paving, 0, 0, 4, scene);
@@ -272,7 +343,7 @@ export function buildScene(scene, { lowPower }) {
     road.castShadow = false;
     for (let i = 0; i < 46; i++) {
       const dir = i % 2 ? 1 : -1;
-      const car = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? 2.4 : 0.5, 0.22, axis === 'x' ? 0.5 : 2.4), dir > 0 ? headMat : tailMat);
+      const car = new THREE.Mesh(new THREE.BoxGeometry(axis === 'x' ? 1.5 : 0.28, 0.14, axis === 'x' ? 0.28 : 1.5), dir > 0 ? headMat : tailMat);
       car.position.set(axis === 'x' ? 0 : offset + dir * 2, 0.3, axis === 'x' ? offset + dir * 2 : 0);
       car.userData = { axis, dir, at: rand() * 600 - 300, speed: 8 + rand() * 9 };
       car.position[axis] = car.userData.at;
@@ -281,26 +352,40 @@ export function buildScene(scene, { lowPower }) {
     }
   }
 
-  // City: a few window patterns shared by many instanced blocks
-  const cityMats = [0x39455c, 0x4a4f5e, 0x2e3a4e].map((color) => std({ color, roughness: 0.35, metalness: 0.55, emissive: 0xffffff, emissiveMap: windowTexture(12, 24, 0.3) }));
+  // City: a dense low-rise neighbourhood, four buildings to a block, with trees between
+  const cityMats = [0x6a6258, 0x8b877f, 0x4a5568].map((color) => std({ color, roughness: 0.75, emissive: 0xffffff, emissiveMap: windowTexture(8, 5, 0.34, 24, 32) }));
+  const roof = std({ color: 0x3a3d44, roughness: 0.95 });
   const cube = new THREE.BoxGeometry(1, 1, 1);
-  const lots = [];
-  for (let x = -390; x <= 390; x += 26) for (let z = -390; z <= 390; z += 26) {
-    const r = Math.hypot(x, z);
-    if (r < 62 || r > 390 || Math.abs(z - 32) < 16 || Math.abs(z + 46) < 16 || Math.abs(x - 36) < 16 || Math.abs(x + 40) < 16) continue;
-    if (rand() < 0.14) continue;
-    const near = r < 130;
-    const h = 6 + rand() ** 2.2 * (near ? 26 : 70);
-    lots.push({ x: x + rand() * 6 - 3, z: z + rand() * 6 - 3, w: 9 + rand() * 9, d: 9 + rand() * 9, h, m: Math.floor(rand() * 3) });
+  const lots = [], trees = [];
+  const onRoad = (x, z) => Math.abs(z - 32) < 11 || Math.abs(z + 46) < 11 || Math.abs(x - 36) < 11 || Math.abs(x + 40) < 11;
+  for (let bx = -520; bx <= 520; bx += 26) for (let bz = -520; bz <= 520; bz += 26) {
+    for (const [ox, oz] of [[-5.5, -5.5], [5.5, -5.5], [-5.5, 5.5], [5.5, 5.5]]) {
+      const x = bx + ox + rand() * 2 - 1, z = bz + oz + rand() * 2 - 1, r = Math.hypot(x, z);
+      if (r < 40 || r > 520 || onRoad(x, z) || (Math.abs(x) < 26 && z > -20 && z < 26)) continue;
+      if (rand() < 0.28) { for (let i = 0; i < 4; i++) trees.push([x + rand() * 9 - 4.5, z + rand() * 9 - 4.5, 1 + rand() * 1.4]); continue; }
+      const tall = r > 110 && rand() < 0.035;
+      lots.push({ x, z, w: 6 + rand() * 4, d: 6 + rand() * 4, h: tall ? 20 + rand() * 24 : 3.5 + rand() ** 2 * 9, m: Math.floor(rand() * 3) });
+      trees.push([x + 5.3, z + rand() * 8 - 4, 0.7 + rand() * 0.9]);
+    }
   }
   cityMats.forEach((mat, m) => {
     const mine = lots.filter((l) => l.m === m);
-    instanced(cube, mat, mine.length, (d, i) => {
+    instanced(cube, [mat, mat, roof, roof, mat, mat], mine.length, (d, i) => {
       const l = mine[i];
       d.position.set(l.x, l.h / 2, l.z);
       d.scale.set(l.w, l.h, l.d);
     }, scene);
   });
+  instanced(cube, roof, lots.length, (d, i) => {
+    const l = lots[i];
+    d.position.set(l.x + rand() * 2 - 1, l.h + 0.5, l.z + rand() * 2 - 1);
+    d.scale.set(l.w * 0.3, 1, l.d * 0.35);
+  }, scene);
+  instanced(new THREE.IcosahedronGeometry(1.4, 1), std({ color: 0x24382a, roughness: 1, flatShading: true }), trees.length, (d, i) => {
+    const [x, z, s] = trees[i];
+    d.position.set(x, s * 1.1, z);
+    d.scale.set(s, s * 0.9, s);
+  }, scene);
 
   const lamps = [[0, 5.6, 1, 60, 22], [-6, 4, -1, 16, 12], [2, sy + 2.3, 2, 9, 11], [-6, sy + 1.9, 1.5, 5, 7], [1, ry + 1.4, 3.2, 14, 12]]
     .map(([x, y, z, power, range]) => {
@@ -311,5 +396,5 @@ export function buildScene(scene, { lowPower }) {
       return l;
     });
 
-  return { tower, water, marker, cars, lamps, cityMats, materials: M };
+  return { tower, water, marker, cars, lamps, cityMats, ground: ground.material, materials: M };
 }

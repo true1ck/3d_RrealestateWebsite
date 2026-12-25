@@ -1,21 +1,34 @@
 import * as THREE from 'three';
+// Distant skyline cut from the Skyline clip, so live 3D and film show the same city.
+import skyline from './assets/dusk-skyline.jpg';
 
 // Time of day runs 0..3: morning, noon, golden hour, night.
 const KEYS = [
   { elev: 14, azim: 70, top: '#4d79b5', hor: '#efc9ae', sun: '#ffd2a1', sunI: 2.6, hemi: 0.7, exp: 0.85, lamp: 0.3, fog: '#c9b3ab', bloom: 0.2 },
   { elev: 56, azim: 25, top: '#2560b4', hor: '#bcd8ee', sun: '#fff4e2', sunI: 3.2, hemi: 0.8, exp: 0.75, lamp: 0.12, fog: '#adc4da', bloom: 0.08 },
   { elev: 7, azim: -28, top: '#3b62a8', hor: '#ffad74', sun: '#ff9a55', sunI: 3.2, hemi: 1.1, exp: 1.05, lamp: 0.62, fog: '#a57b86', bloom: 0.26 },
-  { elev: 34, azim: -35, top: '#030818', hor: '#1c2b52', sun: '#8fb0ff', sunI: 0.45, hemi: 0.35, exp: 1.05, lamp: 1.2, fog: '#111a33', bloom: 0.55 },
+  { elev: 34, azim: -35, top: '#11244a', hor: '#6c7a9e', sun: '#9db8ff', sunI: 0.5, hemi: 0.5, exp: 1.0, lamp: 1.0, fog: '#3a4664', bloom: 0.24 },
 ];
 
-export function createSky(scene, renderer) {
+export function createSky(scene, renderer, onLoad) {
   const uniforms = {
     top: { value: new THREE.Color() },
     horizon: { value: new THREE.Color() },
     sunColor: { value: new THREE.Color() },
     sunDir: { value: new THREE.Vector3() },
     night: { value: 0 },
+    photo: { value: null },
+    loaded: { value: 0 },
   };
+  new THREE.TextureLoader().load(skyline, (t) => {
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.wrapS = THREE.MirroredRepeatWrapping;
+    t.generateMipmaps = false; // mipmaps would draw a seam where the panorama wraps
+    t.minFilter = THREE.LinearFilter;
+    uniforms.photo.value = t;
+    uniforms.loaded.value = 1;
+    onLoad?.();
+  });
   const material = new THREE.ShaderMaterial({
     uniforms,
     side: THREE.BackSide,
@@ -23,7 +36,7 @@ export function createSky(scene, renderer) {
     vertexShader: `varying vec3 vDir;
       void main(){ vDir = normalize(position);
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-    fragmentShader: `uniform vec3 top, horizon, sunColor, sunDir; uniform float night; varying vec3 vDir;
+    fragmentShader: `uniform vec3 top, horizon, sunColor, sunDir; uniform float night, loaded; uniform sampler2D photo; varying vec3 vDir;
       float hash(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164))) * 43758.5453); }
       float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
         return mix(mix(hash(vec3(i,1.)),hash(vec3(i+vec2(1,0),1.)),f.x), mix(hash(vec3(i+vec2(0,1),1.)),hash(vec3(i+1.,1.)),f.x), f.y); }
@@ -37,9 +50,17 @@ export function createSky(scene, renderer) {
         c = mix(c, mix(horizon, sunColor, 0.5) * (1.0 - night*0.75), cloud * 0.6);
         float s = max(dot(d, sunDir), 0.0);
         c += sunColor * (pow(s, 900.0) * 6.0 + pow(s, 12.0) * 0.28) * (1.0 - night*0.6);
-        vec3 cell = floor(d * 260.0);
-        c += step(0.9975, hash(cell)) * night * smoothstep(0.05, 0.3, d.y) * 0.9;
         if (d.y < 0.0) c = mix(horizon, horizon*0.35, min(-d.y*4.0, 1.0));
+        // Blue hour: a thin rose band sits on the horizon.
+        c += vec3(0.10, 0.035, 0.02) * night * exp(-pow((d.y - 0.035) / 0.035, 2.0));
+        // Distant skyline, mirrored ten times round: 8 degrees tall, its horizon 2 degrees up the strip.
+        float e = asin(clamp(d.y, -1.0, 1.0));
+        float v = (e + 0.035) / 0.145;
+        vec3 shot = texture2D(photo, vec2(atan(d.z, d.x) / 6.2831853 * 10.0, clamp(v, 0.0, 1.0))).rgb * 1.15;
+        float cover = smoothstep(0.2, 0.42, v) * (1.0 - smoothstep(0.55, 0.95, v));
+        c = mix(c, shot, cover * loaded * smoothstep(0.0, 1.0, night));
+        // Below the horizon, melt into the same haze as the streets so no seam shows.
+        c = mix(c, vec3(0.042, 0.064, 0.127), night * (1.0 - smoothstep(-0.03, 0.006, d.y)));
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
