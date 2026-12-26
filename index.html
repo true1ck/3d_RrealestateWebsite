@@ -10,10 +10,10 @@
 <body>
 <div id="loader"><strong>PANDAPATH</strong><span>Loading your tour…</span></div>
 <div id="cinema" aria-hidden="true">
-  <svg id="tower-still" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
-    <image href="media/availability.jpg" width="1280" height="720"/>
-    <polygon id="floor-band"/>
-  </svg>
+  <div id="tower-still">
+    <canvas></canvas>
+    <svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><polygon id="floor-band"/></svg>
+  </div>
 </div>
 <div id="rotate" hidden><canvas aria-label="The tower from different angles"></canvas><p>Drag to rotate</p></div>
 
@@ -31,7 +31,7 @@
   <!-- Framing on tall screens, which crop most of a 16:9 frame's width. data-focus: where the subject is,
        in % from the frame's left edge, at evenly spaced points of the stop's scroll. data-raise: the subject
        sits low, so phones shorten the frame to keep it above the card. Re-check both if the footage changes. -->
-  <section class="shot" data-shot="Skyline" data-focus="59">
+  <section class="shot long" data-shot="Skyline" data-focus="59 59 59 58 59 48 57 58 53">
     <div class="hero">
       <p class="eyebrow">PandaPath presents · Concept tower</p>
       <h1>Live above<br>the ordinary.</h1>
@@ -40,7 +40,7 @@
     </div>
   </section>
 
-  <section class="shot" data-shot="Arrival" id="tour" data-focus="50 46" data-raise>
+  <section class="shot long" data-shot="Arrival" id="tour" data-focus="52 55 52 50 50" data-raise>
     <div class="card">
       <p class="eyebrow">01 · Arrival</p>
       <h2>Step off the street</h2>
@@ -49,7 +49,7 @@
     </div>
   </section>
 
-  <section class="shot right" data-shot="Lobby" data-focus="42 42 44">
+  <section class="shot right long" data-shot="Lobby" data-focus="42 42 42 42 42 58 50 40 50">
     <div class="card">
       <p class="eyebrow">02 · Ground floor</p>
       <h2>The grand lobby</h2>
@@ -57,7 +57,7 @@
     </div>
   </section>
 
-  <section class="shot" data-shot="Architecture" data-focus="58">
+  <section class="shot long" data-shot="Architecture" data-focus="60 62 63 63 57 56 55 55 55">
     <div class="card">
       <p class="eyebrow">03 · Architecture</p>
       <h2>Curves and bronze</h2>
@@ -65,7 +65,7 @@
     </div>
   </section>
 
-  <section class="shot right" data-shot="Sky home" data-focus="32 30 40 55 55">
+  <section class="shot right long" data-shot="Sky home" data-focus="32 31 36 47 38 38 38 45 50">
     <div class="card">
       <p class="eyebrow">04 · Level 24</p>
       <h2>Your city, framed</h2>
@@ -74,7 +74,7 @@
     </div>
   </section>
 
-  <section class="shot" data-shot="Rooftop" data-focus="38" data-raise>
+  <section class="shot long" data-shot="Rooftop" data-focus="38 38 38 42 50 50 50 50 50" data-raise>
     <div class="card">
       <p class="eyebrow">05 · Rooftop</p>
       <h2>Swim at 106 metres</h2>
@@ -87,7 +87,7 @@
       <p class="eyebrow">06 · Availability</p>
       <h2 id="floor-name">Level 18</h2>
       <p id="floor-type"></p>
-      <label>Drag, or tap the tower<input id="floor" type="range" min="2" max="32" value="18"></label>
+      <label>Drag the tower to turn it, tap a floor to pick it<input id="floor" type="range" min="2" max="32" value="18"></label>
       <dl><div><dt>Area</dt><dd id="floor-area"></dd></div><div><dt>From</dt><dd id="floor-price"></dd></div><div><dt>Status</dt><dd id="floor-status"></dd></div></dl>
       <div class="actions"><a class="btn primary" href="#contact">Enquire about this level</a></div>
     </div>
@@ -97,9 +97,9 @@
     <p class="eyebrow">Sample listings</p>
     <h2>Residences</h2>
     <div class="grid">
-      <article class="property"><img src="media/sky-home/0060.jpg" loading="lazy" alt="Sky residence lounge at sunset"><div><h3>3 BHK Panorama</h3><p>Levels 13–25 · 1,940 ft²</p><b>₹3.36 Cr onwards</b></div></article>
-      <article class="property"><img src="media/rooftop/0040.jpg" loading="lazy" alt="Rooftop pool at night"><div><h3>4 BHK Sky Residence</h3><p>Levels 26–32 · 3,150 ft² · rooftop access</p><b>₹6.01 Cr onwards</b></div></article>
-      <article class="property"><img src="media/arrival/0036.jpg" loading="lazy" alt="Lobby entrance at night"><div><h3>2 BHK Skyline</h3><p>Levels 2–12 · 1,280 ft²</p><b>₹1.92 Cr onwards</b></div></article>
+      <article class="property"><img src="media/sky-home/0060.webp" loading="lazy" alt="Sky residence lounge at sunset"><div><h3>3 BHK Panorama</h3><p>Levels 13–25 · 1,940 ft²</p><b>₹3.36 Cr onwards</b></div></article>
+      <article class="property"><img src="media/rooftop/0040.webp" loading="lazy" alt="Rooftop pool at night"><div><h3>4 BHK Sky Residence</h3><p>Levels 26–32 · 3,150 ft² · rooftop access</p><b>₹6.01 Cr onwards</b></div></article>
+      <article class="property"><img src="media/arrival/0036.webp" loading="lazy" alt="Lobby entrance at night"><div><h3>2 BHK Skyline</h3><p>Levels 2–12 · 1,280 ft²</p><b>₹1.92 Cr onwards</b></div></article>
     </div>
   </section>
 

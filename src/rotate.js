@@ -1,22 +1,27 @@
-// Drag to look around the tower: scrubs a clip of the camera circling it, listed
-// as "Orbit" in public/media/manifest.json. The button stays hidden until there is one.
+// Drag to go all the way round the tower: scrubs a looping clip of the camera circling it,
+// listed as "Orbit" in public/media/manifest.json. The button stays hidden until there is one.
 import { frameSequence } from './media.js';
+import { crop, position, wrap } from './tower.js';
 
 export function initRotate(manifest) {
   const button = document.querySelector('#explore'), view = document.querySelector('#rotate');
   const canvas = view.querySelector('canvas');
-  let sequence, progress = 0.5, from = null;
+  let sequence, turn = 0, from = null;
 
+  const draw = () => {
+    canvas.style.objectPosition = position(crop(canvas, turn));
+    sequence.draw(turn);
+  };
   const setOpen = (on) => {
     document.body.classList.toggle('exploring', on);
     view.hidden = !on;
     button.setAttribute('aria-pressed', on);
     button.textContent = on ? 'Close' : 'Rotate the tower';
-    if (on) sequence.draw(progress);
+    if (on) draw();
   };
-  const turn = (by) => {
-    progress = Math.min(1, Math.max(0, progress + by));
-    sequence.draw(progress);
+  const go = (by) => {
+    turn = wrap(turn + by);
+    draw();
   };
 
   manifest.then((m) => {
@@ -31,14 +36,15 @@ export function initRotate(manifest) {
   });
   view.addEventListener('pointermove', (e) => {
     if (from === null) return;
-    turn((from - e.clientX) / innerWidth);
+    go((from - e.clientX) / innerWidth);
     from = e.clientX;
   });
   for (const type of ['pointerup', 'pointercancel']) view.addEventListener(type, () => (from = null));
+  addEventListener('resize', () => { if (!view.hidden) draw(); });
   addEventListener('keydown', (e) => {
     if (view.hidden) return;
     if (e.key === 'Escape') setOpen(false);
-    if (e.key === 'ArrowLeft') turn(-0.03);
-    if (e.key === 'ArrowRight') turn(0.03);
+    if (e.key === 'ArrowLeft') go(-0.02);
+    if (e.key === 'ArrowRight') go(0.02);
   });
 }

@@ -7,17 +7,23 @@ import { initPicker } from './picker.js';
 import { initRotate } from './rotate.js';
 
 const sections = [...document.querySelectorAll('[data-shot]')];
-const rail = sections.map((el) => {
+const rail = sections.map((el, n) => {
   const b = document.createElement('button');
   b.innerHTML = `<span>${el.dataset.shot}</span>`;
-  b.addEventListener('click', () => scrollTo({ top: el.offsetTop + el.offsetHeight / 2 - innerHeight / 2 }));
+  b.addEventListener('click', () => {
+    // Where the stop's card rests: mid-screen, or at the foot of a phone screen, under the footage.
+    const card = el.querySelector('.card, .hero').getBoundingClientRect();
+    const middle = card.top + card.height / 2 + scrollY - innerHeight / 2;
+    const foot = card.bottom + scrollY + 16 - innerHeight;
+    scrollTo({ top: n === 0 ? 0 : matchMedia('(max-width:800px)').matches ? foot : Math.max(middle, foot) });
+  });
   document.querySelector('#rail').append(b);
   return b;
 });
 
 initUI();
-initPicker();
 const media = initMedia(sections);
+initPicker(media.manifest);
 initRotate(media.manifest);
 
 function readScroll() {

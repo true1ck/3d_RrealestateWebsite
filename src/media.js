@@ -26,10 +26,11 @@ export function initMedia(sections) {
     let raised = 0;
     for (const [section, el] of slots) {
       const { offsetTop: top, offsetHeight: height } = section;
-      const progress = clamp((mid - top) / height);
+      const first = section === sections[0];
+      // The page opens on the first stop, so its clip starts at the top of the page, not halfway through.
+      const progress = clamp(first ? (mid - innerHeight / 2) / (top + height - innerHeight / 2) : (mid - top) / height);
       // Fade across the boundary between neighbouring stops.
       const fade = innerHeight * 0.25;
-      const first = section === sections[0];
       const opacity = Math.min(first ? 1 : clamp((mid - top + fade / 2) / fade), clamp((top + height - mid + fade / 2) / fade));
       el.style.opacity = opacity;
       if (!opacity) continue;
@@ -73,35 +74,47 @@ export function initMedia(sections) {
 
 // A clip cut into numbered stills, drawn to a canvas. Scrolling picks the frame,
 // which stays smooth in every browser, unlike seeking a video.
-export function frameSequence(canvas, { dir, frames }, onReady) {
+// `loop` marks a clip that ends where it began, so progress 1 is the first frame again.
+export function frameSequence(canvas, { dir, frames, ext = 'jpg', loop = false }, onReady) {
   const images = [];
   const context = canvas.getContext('2d');
-  let wanted = 0, shown = -1;
+  let wanted = 0, shown = -1, fetching = false;
+
+  // naturalWidth alone is set mid-download, when drawImage can still draw nothing.
+  const arrived = (image) => image?.complete && image.naturalWidth;
+  const at = (i) => (loop ? ((i % frames) + frames) % frames : i);
 
   function paint() {
-    // Nearest frame that has arrived, so early scrolling never shows a blank.
-    let i = wanted;
-    while (i > 0 && !images[i]?.naturalWidth) i--;
-    const image = images[i];
-    if (!image?.naturalWidth || i === shown) return;
-    if (canvas.width !== image.naturalWidth) [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
-    context.drawImage(image, 0, 0);
-    shown = i;
+    // Nearest frame that has arrived, either side, so early scrolling never shows a blank.
+    for (let gap = 0; gap < frames; gap++) {
+      const i = [at(wanted - gap), at(wanted + gap)].find((n) => arrived(images[n]));
+      if (i === undefined) continue;
+      if (i === shown) return;
+      const image = images[i];
+      if (canvas.width !== image.naturalWidth) [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
+      context.drawImage(image, 0, 0);
+      shown = i;
+      return;
+    }
   }
 
   function load(i) {
     if (images[i]) return;
     images[i] = new Image();
     images[i].onload = () => { paint(); if (i === 0) onReady(); };
-    images[i].src = `media/${dir}${String(i + 1).padStart(4, '0')}.jpg`;
+    images[i].src = `media/${dir}${String(i + 1).padStart(4, '0')}.${ext}`;
   }
   load(0);
 
   return {
     draw(progress) {
-      wanted = Math.round(progress * (frames - 1));
-      // Fetch the rest only once this stop is on screen.
-      for (let i = 0; i < frames; i++) load(i);
+      wanted = loop ? at(Math.round(progress * frames)) : Math.round(progress * (frames - 1));
+      // Fetch the rest only once this stop is on screen: every eighth frame first,
+      // so the whole move works roughly while the frames between are still coming.
+      if (!fetching) {
+        fetching = true;
+        for (const step of [8, 4, 2, 1]) for (let i = 0; i < frames; i += step) load(i);
+      }
       paint();
     },
   };

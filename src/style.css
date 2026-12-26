@@ -28,6 +28,9 @@ main { position:relative; z-index:1; }
 .shot { min-height:135vh; display:flex; align-items:center; padding:6rem clamp(1rem,6vw,6rem); }
 .shot:first-child { min-height:100vh; align-items:flex-end; padding-bottom:8rem; }
 .shot.right { justify-content:flex-end; }
+/* Two-shot stops scroll longer. The card sits near the start, so it rests well before the crossfade. */
+.shot.long { min-height:240vh; align-items:flex-start; padding-top:30vh; }
+.shot.long:first-child { min-height:260vh; align-items:flex-end; padding-top:6rem; padding-bottom:calc(160vh + 8rem); }
 .card { max-width:27rem; background:var(--panel); backdrop-filter:blur(14px); border:1px solid var(--line); border-radius:20px; padding:2rem; }
 .hero { max-width:44rem; text-shadow:0 2px 24px rgba(0,0,0,.65); }
 .hero p { text-shadow:0 1px 3px rgba(0,0,0,.8), 0 0 18px rgba(0,0,0,.7); }
@@ -61,6 +64,8 @@ footer { position:relative; z-index:1; background:#08090c; padding:2rem clamp(1r
 @media (max-width:800px) {
   nav { display:none; }
   .shot { align-items:flex-end; padding:5rem 1rem 6rem; }
+  /* Lower than on desktop, so a card resting at the foot of the screen is past the fade from the stop before. */
+  .shot.long { padding-top:55vh; }
   .card { padding:1.3rem; }
   .hero p:not(.eyebrow) { color:var(--ink); }
 }
@@ -80,12 +85,17 @@ footer { position:relative; z-index:1; background:#08090c; padding:2rem clamp(1r
 #floor-status[data-state=Sold] { color:#ff8a80; }
 .btn.agency { background:#22d3ee; border-color:#22d3ee; color:#05070d; }
 .exploring #rail, .past-tour #rail { display:none; }
-@media (max-width:800px) { #rail { right:.5rem; } #rail span { display:none; } }
+@media (max-width:800px) { #rail { right:.5rem; top:30%; } #rail span { display:none; } }
 
 #cinema { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
 #cinema > * { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
 .exploring #cinema { display:none; }
+#tower-still > * { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 #floor-band { fill:rgba(79,227,255,.34); stroke:#4fe3ff; stroke-width:1.5; }
+/* Sideways drags turn the tower; up and down still scrolls. */
+.shot[data-shot=Availability] { touch-action:pan-y; cursor:grab; user-select:none; }
+.shot[data-shot=Availability]:active { cursor:grabbing; }
+.shot[data-shot=Availability] .card { cursor:auto; }
 #explore[hidden], #rotate[hidden] { display:none; }
 #rotate { position:fixed; inset:0; z-index:2; background:#07090d; touch-action:none; cursor:grab; user-select:none; }
 #rotate canvas { width:100%; height:100%; object-fit:cover; }
@@ -94,8 +104,10 @@ footer { position:relative; z-index:1; background:#08090c; padding:2rem clamp(1r
   #cinema { background:rgb(7 9 13 / var(--raised, 0)); }
   #cinema > .raised { height:80%; mask-image:linear-gradient(#000 80%, transparent); }
   /* The whole tower has to sit above the card, so every floor can be picked. */
-  #cinema > #tower-still { height:50%; mask-image:linear-gradient(#000 92%, transparent); }
+  #cinema > #tower-still { height:max(42%, calc(100% - 23rem)); mask-image:linear-gradient(#000 92%, transparent); }
 }
+/* Right-hand cards stop short of the tour rail and its label. */
+@media (min-width:801px) { .shot.right { padding-right:max(10rem, 6vw); } }
 /* Keep the desktop hero subtitle clear of the tower. */
 @media (min-width:801px) { .hero p:not(.eyebrow) { max-width:min(28rem, 38vw); } }
 
