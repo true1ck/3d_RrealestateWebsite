@@ -1,4 +1,4 @@
-// Where the tower sits in the Orbit frames (public/media/orbit/), measured at twelve points
+// Where the tower sits in the Orbit frames (public/media/orbit/), measured at thirteen points
 // round the circle: frame number (of 142), then [x, y] of the left edge, front corner and
 // right edge where level 2 starts, then where level 32 ends, in the frames' 1280x720 pixels.
 // Re-measure these if the footage is replaced.
@@ -15,6 +15,7 @@ const KEYS = [
   [100, [589, 635], [690, 645], [791, 635], [589, 100], [690, 98], [791, 100]],
   [113, [589, 635], [690, 645], [792, 635], [589, 100], [690, 98], [792, 100]],
   [125, [600, 630], [791, 650], [830, 620], [600, 115], [791, 92], [830, 120]],
+  [128, [616, 627], [787, 650], [838, 625], [616, 133], [787, 100], [838, 144]],
   [130, [627, 625], [784, 650], [865, 628], [627, 145], [784, 105], [865, 160]],
 ];
 

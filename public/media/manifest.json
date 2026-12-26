@@ -2,17 +2,20 @@
   "Skyline": {
     "dir": "skyline/",
     "frames": 234,
-    "ext": "webp"
+    "ext": "webp",
+    "still": "still.webp"
   },
   "Arrival": {
     "dir": "arrival/",
     "frames": 184,
-    "ext": "webp"
+    "ext": "webp",
+    "still": "still.webp"
   },
   "Lobby": {
     "dir": "lobby/",
     "frames": 198,
-    "ext": "webp"
+    "ext": "webp",
+    "still": "still.webp"
   },
   "Architecture": {
     "dir": "architecture/",
@@ -22,17 +25,20 @@
   "Sky home": {
     "dir": "sky-home/",
     "frames": 191,
-    "ext": "webp"
+    "ext": "webp",
+    "still": "still.webp"
   },
   "Rooftop": {
     "dir": "rooftop/",
     "frames": 188,
-    "ext": "webp"
+    "ext": "webp",
+    "still": "still.webp"
   },
   "Orbit": {
     "dir": "orbit/",
     "frames": 142,
     "ext": "webp",
-    "loop": true
+    "loop": true,
+    "still": "still.webp"
   }
 }

@@ -91,7 +91,10 @@ footer { position:relative; z-index:1; background:#08090c; padding:2rem clamp(1r
 #cinema > * { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; }
 .exploring #cinema { display:none; }
 #tower-still > * { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-#floor-band { fill:rgba(79,227,255,.34); stroke:#4fe3ff; stroke-width:1.5; }
+#floor-mark path { stroke:var(--gold); stroke-width:1.5; }
+#floor-mark circle { fill:var(--gold); stroke:rgba(7,9,13,.6); stroke-width:2; }
+#floor-mark rect { fill:rgba(16,18,22,.82); stroke:var(--gold); stroke-width:1; }
+#floor-mark text { fill:var(--ink); font:600 13px 'Manrope Variable', system-ui, sans-serif; text-anchor:middle; dominant-baseline:central; }
 /* Sideways drags turn the tower; up and down still scrolls. */
 .shot[data-shot=Availability] { touch-action:pan-y; cursor:grab; user-select:none; }
 .shot[data-shot=Availability]:active { cursor:grabbing; }

@@ -1,30 +1,40 @@
 // Floor picker on the turning tower: drag sideways to go round it, tap a floor to pick it.
-// The highlight follows the tower using the measurements in tower.js.
+// A tag beside the tower marks the floor's height, placed from the measurements in tower.js.
+// It points at the floor rather than outlining it: the balconies are wavy and differ from view to view.
 import { frameSequence } from './media.js';
 import { crop, outline, position, wrap } from './tower.js';
 import { showFloor } from './ui.js';
 
 const LEVELS = 31; // levels 2 to 32
-// On first arrival the view swings round to the front, to show that the tower turns.
+// On first arrival the view swings round to the front, to show that the tower turns. It comes from
+// the positive side: the footage has a cut just short of a full circle (see MEDIA.md).
 const SWEEP = 0.18, SWEEP_MS = 2400;
 
 export function initPicker(manifest) {
   const stop = document.querySelector('[data-shot="Availability"]');
   const box = document.querySelector('#tower-still');
   const canvas = box.querySelector('canvas'), svg = box.querySelector('svg');
-  const band = document.querySelector('#floor-band'), slider = document.querySelector('#floor');
+  const mark = svg.querySelector('#floor-mark'), slider = document.querySelector('#floor');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   let sequence, level = +slider.value, from = null, travelled = 0;
-  let onScreen = false, swept = calm.matches, touched = false, turn = swept ? 0 : 1 - SWEEP;
+  let onScreen = false, swept = calm.matches, touched = false, turn = swept ? 0 : SWEEP;
 
   // Point `t` of the way up the facade at corner i (0 left, 1 front, 2 right).
   const up = (points, i, t) => [points[i][0] + (points[i + 3][0] - points[i][0]) * t, points[i][1] + (points[i + 3][1] - points[i][1]) * t];
 
   function draw() {
     const points = outline(turn);
-    const at = (t) => [0, 1, 2].map((i) => up(points, i, t).join(','));
-    band.setAttribute('points', [...at((level - 1) / LEVELS), ...at((level - 2) / LEVELS).reverse()].join(' '));
     if (box.clientWidth) {
+      // Middle of the floor, on the tower's right edge (the left on phones, where the menu dots are
+      // on the right). The tag stays the same size on every screen.
+      const side = innerWidth <= 800 ? -1 : 1;
+      const [x, y] = up(points, side > 0 ? 2 : 0, (level - 1.5) / LEVELS);
+      mark.querySelector('path').setAttribute('d', `M0 0H${18 * side}`);
+      mark.querySelector('rect').setAttribute('x', side > 0 ? 18 : -90);
+      mark.querySelector('text').setAttribute('x', 54 * side);
+      const unit = 1 / Math.max(box.clientWidth / 1280, box.clientHeight / 720); // frame pixels per screen pixel
+      mark.setAttribute('transform', `translate(${x} ${y}) scale(${unit})`);
+      mark.querySelector('text').textContent = `Level ${level}`;
       const window = crop(box, turn);
       canvas.style.objectPosition = position(window);
       // The SVG centres its viewBox; shift it to the same window the canvas shows.
@@ -60,7 +70,7 @@ export function initPicker(manifest) {
     requestAnimationFrame(function step(now) {
       if (touched) return; // the visitor has taken over
       const left = 1 - Math.min(1, Math.max(0, now - start) / SWEEP_MS);
-      turn = wrap(1 - SWEEP * left ** 3);
+      turn = SWEEP * left ** 3;
       draw();
       if (left) requestAnimationFrame(step);
     });

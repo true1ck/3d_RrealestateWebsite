@@ -2,6 +2,8 @@
 // public/media/manifest.json is covered by its clip or still, played by scrolling.
 // The Availability stop is drawn in the page itself, for the floor picker (picker.js).
 const clamp = (v) => Math.min(1, Math.max(0, v));
+// A stop with a sharp still stays on it for the first part of its scroll, while its card is read.
+const HOLD = 0.22;
 // Value at `progress` (0 to 1) along evenly spaced keyframes.
 const along = (keys, progress) => {
   const at = progress * (keys.length - 1), i = Math.floor(at);
@@ -28,7 +30,8 @@ export function initMedia(sections) {
       const { offsetTop: top, offsetHeight: height } = section;
       const first = section === sections[0];
       // The page opens on the first stop, so its clip starts at the top of the page, not halfway through.
-      const progress = clamp(first ? (mid - innerHeight / 2) / (top + height - innerHeight / 2) : (mid - top) / height);
+      const scrolled = clamp(first ? (mid - innerHeight / 2) / (top + height - innerHeight / 2) : (mid - top) / height);
+      const progress = el.sequence?.sharp ? clamp((scrolled - HOLD) / (1 - HOLD)) : scrolled;
       // Fade across the boundary between neighbouring stops.
       const fade = innerHeight * 0.25;
       const opacity = Math.min(first ? 1 : clamp((mid - top + fade / 2) / fade), clamp((top + height - mid + fade / 2) / fade));
@@ -75,25 +78,40 @@ export function initMedia(sections) {
 // A clip cut into numbered stills, drawn to a canvas. Scrolling picks the frame,
 // which stays smooth in every browser, unlike seeking a video.
 // `loop` marks a clip that ends where it began, so progress 1 is the first frame again.
-export function frameSequence(canvas, { dir, frames, ext = 'jpg', loop = false }, onReady) {
+// `still` is the picture the clip was made from: the same view as its first frame, much sharper.
+export function frameSequence(canvas, { dir, frames, ext = 'jpg', loop = false, still }, onReady) {
   const images = [];
   const context = canvas.getContext('2d');
-  let wanted = 0, shown = -1, fetching = false;
+  let wanted = 0, shown = '', fetching = false, sharp;
 
   // naturalWidth alone is set mid-download, when drawImage can still draw nothing.
   const arrived = (image) => image?.complete && image.naturalWidth;
   const at = (i) => (loop ? ((i % frames) + frames) % frames : i);
 
+  // How much of the still to lay over the frame: all of it on the first frame, none three frames on.
+  function cover() {
+    if (!arrived(sharp)) return 0;
+    const away = loop ? Math.min(wanted, frames - wanted) : wanted;
+    return Math.max(0, 1 - away / 3);
+  }
+
   function paint() {
+    const over = cover();
     // Nearest frame that has arrived, either side, so early scrolling never shows a blank.
     for (let gap = 0; gap < frames; gap++) {
       const i = [at(wanted - gap), at(wanted + gap)].find((n) => arrived(images[n]));
       if (i === undefined) continue;
-      if (i === shown) return;
-      const image = images[i];
-      if (canvas.width !== image.naturalWidth) [canvas.width, canvas.height] = [image.naturalWidth, image.naturalHeight];
-      context.drawImage(image, 0, 0);
-      shown = i;
+      const key = `${i}/${over}`;
+      if (key === shown) return;
+      const image = images[i], size = over ? sharp : image;
+      if (canvas.width !== size.naturalWidth) [canvas.width, canvas.height] = [size.naturalWidth, size.naturalHeight];
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      if (over) {
+        context.globalAlpha = over;
+        context.drawImage(sharp, 0, 0, canvas.width, canvas.height);
+        context.globalAlpha = 1;
+      }
+      shown = key;
       return;
     }
   }
@@ -107,12 +125,18 @@ export function frameSequence(canvas, { dir, frames, ext = 'jpg', loop = false }
   load(0);
 
   return {
+    sharp: Boolean(still),
     draw(progress) {
       wanted = loop ? at(Math.round(progress * frames)) : Math.round(progress * (frames - 1));
       // Fetch the rest only once this stop is on screen: every eighth frame first,
       // so the whole move works roughly while the frames between are still coming.
       if (!fetching) {
         fetching = true;
+        if (still) {
+          sharp = new Image();
+          sharp.onload = paint;
+          sharp.src = `media/${dir}${still}`;
+        }
         for (const step of [8, 4, 2, 1]) for (let i = 0; i < frames; i += step) load(i);
       }
       paint();

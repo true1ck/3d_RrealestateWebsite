@@ -15,6 +15,11 @@ Open Claude Code in this repo and paste:
 One Gemini Pro window gives roughly 4 Veo clips, so do Skyline, Lobby, Sky home and Rooftop first.
 A still alone also works (the site adds a slow zoom).
 
+Veo's video is only 720p, but the still it was made from is much sharper. Pass it as a third
+argument, `scripts/add-media.sh "<Stop>" <video> <still>`, and the site shows it while the clip is
+at its first frame, where the card is read. It only works when the clip still starts on that view:
+trimming the opening of a clip breaks the match (Architecture has no still for that reason).
+
 The script saves 1080p WebP frames. It needs `cwebp` (`brew install webp`; without it the frames are
 JPEG), and on macOS 26 or later it sharpens 720p clips with the system's super resolution.
 
@@ -36,7 +41,7 @@ Clip rules: one continuous slow camera move, no cuts, no morphing, building geom
 | Sky home | Level-24 living and dining room with curved floor-to-ceiling glass, cream sofa, marble round table, city lights outside | Slow walk toward the glass |
 | Rooftop | Rooftop infinity pool and sun deck under a bronze pergola, city below | Low glide across the water toward the skyline |
 | Availability | Uses the Orbit frames: the visitor turns the tower and picks a floor. Re-measure the tower edges in `src/tower.js` if you replace them | |
-| Orbit | The Skyline still | A full circle round the tower in two clips of half a circle each: the second starts on the last frame of the first and ends on the first view, so the frames loop (`"loop": true` in the manifest) |
+| Orbit | The Skyline still | A full circle round the tower in two clips of half a circle each: the second starts on the last frame of the first and ends on the first view, so the frames loop (`"loop": true` in the manifest). The second clip as generated dissolves into the front view early, so the last stretch of the circle is a cut (frame 129 to 130) until that piece is made again |
 
 ## Second shots
 
