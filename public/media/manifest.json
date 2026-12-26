@@ -36,7 +36,7 @@
   },
   "Orbit": {
     "dir": "orbit/",
-    "frames": 142,
+    "frames": 176,
     "ext": "webp",
     "loop": true,
     "still": "still.webp"

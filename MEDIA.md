@@ -41,7 +41,7 @@ Clip rules: one continuous slow camera move, no cuts, no morphing, building geom
 | Sky home | Level-24 living and dining room with curved floor-to-ceiling glass, cream sofa, marble round table, city lights outside | Slow walk toward the glass |
 | Rooftop | Rooftop infinity pool and sun deck under a bronze pergola, city below | Low glide across the water toward the skyline |
 | Availability | Uses the Orbit frames: the visitor turns the tower and picks a floor. Re-measure the tower edges in `src/tower.js` if you replace them | |
-| Orbit | The Skyline still | A full circle round the tower in two clips of half a circle each: the second starts on the last frame of the first and ends on the first view, so the frames loop (`"loop": true` in the manifest). The second clip as generated dissolves into the front view early, so the last stretch of the circle is a cut (frame 129 to 130) until that piece is made again |
+| Orbit | The Skyline still | A full circle round the tower in four clips, each starting on the last frame of the one before. The fourth is also given the first view as a second image, so it ends there and the frames loop (`"loop": true` in the manifest). Veo cannot turn one clip's city into the other's by moving the camera, so near the end (about frames 162 to 170) it fades between them |
 
 ## Second shots
 

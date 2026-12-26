@@ -7,7 +7,7 @@ import { showFloor } from './ui.js';
 
 const LEVELS = 31; // levels 2 to 32
 // On first arrival the view swings round to the front, to show that the tower turns. It comes from
-// the positive side: the footage has a cut just short of a full circle (see MEDIA.md).
+// the positive side: the other side is where the footage fades between two skies (see MEDIA.md).
 const SWEEP = 0.18, SWEEP_MS = 2400;
 
 export function initPicker(manifest) {
